@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ player.display_name or player.username }} — PUBG{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <div style="width:80px;height:80px;background:#2e1a4a;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#c084fc;border:2px solid #6b21a8;">
+                        {{ (player.display_name or player.username)[0]|upper }}
+                    </div>
+                </div>
+                <h3 class="mb-1">{{ player.display_name or player.username }}</h3>
+                <p class="text-muted small mb-2">@{{ player.username }}</p>
+                
+                <span class="rank-badge rank-{{ player.rank|replace(" ", "-") }} fs-6">{{ RANK_LABELS.get(player.rank, player.rank) }}</span>
+                
+                {% if player.is_online() %}
+                <div class="mt-2"><span class="online-dot"></span> <span class="text-success small">Онлайн</span></div>
+                {% else %}
+                <div class="mt-2"><span class="offline-dot"></span> <span class="text-muted small">Был(а) {{ player.last_seen.strftime('%d.%m %H:%M') if player.last_seen else 'давно' }}</span></div>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <span class="rep-badge fs-5">★ {{ player.reputation }} репутация</span>
+                </div>
+                
+                {% if current_user.is_authenticated and current_user.id != player.id %}
+                <form method="post" action="{{ url_for('like_player', user_id=player.id) }}" class="mt-3">
+                    <button type="submit" class="btn {% if already_liked %}btn-outline-warning{% else %}btn-accent{% endif %}">
+                        {% if already_liked %}★ Убрать лайк{% else %}★ Поставить лайк{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+                
+                {% if current_user.is_authenticated and current_user.id == player.id %}
+                <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-light btn-sm mt-3">Редактировать</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Contacts -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6 class="mb-3">Контакты</h6>
+                {% if player.discord %}
+                <p class="mb-2"><i class="bi bi-discord"></i> {{ player.discord }}</p>
+                {% endif %}
+                {% if player.telegram %}
+                <p class="mb-2"><i class="bi bi-telegram"></i> {{ player.telegram }}</p>
+                {% endif %}
+                {% if player.pubg_id %}
+                <p class="mb-2"><i class="bi bi-controller"></i> PUBG ID: {{ player.pubg_id }}</p>
+                {% endif %}
+                {% if not player.discord and not player.telegram and not player.pubg_id %}
+                <p class="text-muted small mb-0">Контакты не указаны</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-4">
+                <div class="stat-box">
+                    <div class="value">{{ "%.2f"|format(player.kd) }}</div>
+                    <div class="label">K/D</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="stat-box">
+                    <div class="value">{{ "%.1f"|format(player.winrate) }}%</div>
+                    <div class="label">Win Rate</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="stat-box">
+                    <div class="value">{{ player.avg_damage }}</div>
+                    <div class="label">Avg Damage</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="mb-3">О игроке</h5>
+                <div class="row mb-3">
+                    <div class="col-sm-6">
+                        <p class="mb-1"><span class="text-muted">Режимы:</span> {{ player.preferred_modes }}</p>
+                        <p class="mb-1"><span class="text-muted">Язык:</span> {{ player.language }}</p>
+                        <p class="mb-1"><span class="text-muted">Регион:</span> {{ player.region }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <p class="mb-1">
+                            <span class="text-muted">Микро:</span>
+                            {% if player.has_mic %}<span class="text-success">Есть</span>{% else %}<span class="text-danger">Нет</span>{% endif %}
+                        </p>
+                        <p class="mb-1">
+                            <span class="text-muted">Ищет тим:</span>
+                            {% if player.looking_for_team %}<span class="text-success">Да</span>{% else %}Нет{% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if player.bio %}
+                <hr class="border-secondary">
+                <p class="mb-0">{{ player.bio }}</p>
+                {% else %}
+                <p class="text-muted mb-0">Био не заполнено</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Posts -->
+        {% if posts %}
+        <h5 class="mb-3">Объявления игрока</h5>
+        {% for post in posts %}
+        <div class="card mb-2">
+            <div class="card-body py-3">
+                <h6 class="mb-1">{{ post.title }}</h6>
+                <p class="small text-muted mb-1">{{ post.description }}</p>
+                <span class="badge bg-secondary">{{ post.mode }}</span>
+                <span class="badge bg-dark">Ранг: {{ RANK_LABELS.get(post.rank_needed, post.rank_needed) }}</span>
+                {% if current_user.is_authenticated and current_user.id == post.user_id %}
+                <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" class="d-inline ms-2"
+                      onsubmit="return confirm('Удалить объявление?');">
+                    <input type="hidden" name="next" value="{{ url_for('player_profile', user_id=player.id) }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

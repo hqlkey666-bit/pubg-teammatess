@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ _('reg_title') }} — PUBG Teammates{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="mb-2 text-center" style="color: var(--accent-light);">{{ _('create_profile') }}</h3>
+                <p class="text-center text-muted mb-4">{{ _('create_profile_hint') }}</p>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('reg_nick') }}</label>
+                        <input type="text" name="username" class="form-control" required autofocus minlength="3" maxlength="30"
+                               pattern="[a-zA-Z0-9_]+" title="Только латиница, цифры и _">
+                        <div class="form-text">Латиница, цифры, _ — это логин для входа</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('reg_display') }}</label>
+                        <input type="text" name="display_name" class="form-control" maxlength="40"
+                               placeholder="Как тебя видеть в поиске (можно кириллицу)">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email <span class="text-muted">(для восстановления пароля)</span></label>
+                        <input type="email" name="email" class="form-control" placeholder="email@example.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{ _('reg_pass') }}</label>
+                        <input type="password" name="password" class="form-control" required minlength="4">
+                    </div>
+                    <button type="submit" class="btn btn-accent w-100 btn-lg">{{ _('reg_btn') }}</button>
+                </form>
+                <p class="text-center mt-3 mb-0 small">
+                    {{ _('reg_has_acc') }} <a href="{{ url_for('login') }}">{{ _('nav_login') }}</a>
+                </p>
+            </div>
+        </div>
+        <p class="text-center text-muted small mt-3">
+            После регистрации откроется редактирование: ранг, KD, режимы, микро, Discord/Telegram.
+        </p>
+    </div>
+</div>
+{% endblock %}

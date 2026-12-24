@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Создать объявление{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="mb-4" style="color: var(--accent);">Я ищу тиммейтов</h3>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Заголовок</label>
+                        <input type="text" name="title" class="form-control" required maxlength="100" placeholder="Ищу 2-х в ранк Ace+">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="Время, требования, стиль игры..."></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Режим</label>
+                            <select name="mode" class="form-select">
+                                {% for m in modes %}
+                                <option value="{{ m }}">{{ MODE_LABELS.get(m, m) }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Минимальный ранг</label>
+                            <select name="rank_needed" class="form-select">
+                                <option value="Any">Любой</option>
+                                {% for r in ranks %}
+                                <option value="{{ r }}">{{ RANK_LABELS.get(r, r) }}+</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent">Опубликовать</button>
+                    <a href="{{ url_for('posts_list') }}" class="btn btn-outline-secondary ms-2">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

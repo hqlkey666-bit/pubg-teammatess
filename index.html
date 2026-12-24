@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}PUBG Teammates — Главная{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="fw-bold mb-1" style="color: var(--accent);">{{ _('home_title') }}</h1>
+        <p class="text-muted">{{ _('home_sub') }}</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <div class="d-inline-block text-center me-3">
+            <div class="fs-3 fw-bold text-success">{{ online_count }}</div>
+            <div class="small text-muted">{{ _('home_online') }}</div>
+        </div>
+        <div class="d-inline-block text-center">
+            <div class="fs-3 fw-bold" style="color: var(--accent);">{{ total_users }}</div>
+            <div class="small text-muted">{{ _('home_total') }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a href="{{ url_for('search') }}" class="btn btn-accent btn-lg"><i class="bi bi-search"></i> {{ _('home_search_btn') }}</a>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('create_post') }}" class="btn btn-outline-warning btn-lg"><i class="bi bi-megaphone"></i> {{ _('home_create_btn') }}</a>
+    <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-light btn-lg"><i class="bi bi-person-gear"></i> {{ _('edit_profile') }}</a>
+    {% else %}
+    <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg"><i class="bi bi-person-plus"></i> {{ _('create_profile') }}</a>
+    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">{{ _('nav_login') }}</a>
+    {% endif %}
+</div>
+
+<!-- Recent posts -->
+{% if recent_posts %}
+<h4 class="mb-3"><i class="bi bi-megaphone"></i> {{ _('home_posts') }}</h4>
+<div class="row g-3 mb-5">
+    {% for post in recent_posts %}
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="card-title mb-1">{{ post.title }}</h6>
+                <p class="small text-muted mb-2">{{ post.description[:80] }}{% if post.description|length > 80 %}...{% endif %}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('player_profile', user_id=post.user.id) }}" class="small">
+                        {{ post.user.display_name or post.user.username }}
+                    </a>
+                    <span class="badge bg-secondary">{{ post.mode }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Top players -->
+<h4 class="mb-3"><i class="bi bi-trophy"></i> {{ _('home_top') }}</h4>
+<div class="row g-3">
+    {% for p in top_players %}
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card player-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <a href="{{ url_for('player_profile', user_id=p.id) }}" class="fw-bold fs-5 text-decoration-none" style="color: #fff;">
+                            {{ p.display_name or p.username }}
+                        </a>
+                        {% if p.is_online() %}
+                        <span class="online-dot ms-1" title="Онлайн"></span>
+                        {% else %}
+                        <span class="offline-dot ms-1" title="Оффлайн"></span>
+                        {% endif %}
+                    </div>
+                    <span class="rank-badge rank-{{ p.rank|replace(" ", "-") }}">{{ RANK_LABELS.get(p.rank, p.rank) }}</span>
+                </div>
+                
+                <div class="row g-2 mb-2">
+                    <div class="col-4">
+                        <div class="stat-box py-1">
+                            <div class="value" style="font-size: 1.1rem;">{{ "%.1f"|format(p.kd) }}</div>
+                            <div class="label">KD</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box py-1">
+                            <div class="value" style="font-size: 1.1rem;">{{ "%.0f"|format(p.winrate) }}%</div>
+                            <div class="label">WR</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box py-1">
+                            <div class="value" style="font-size: 1.1rem;">{{ p.reputation }}</div>
+                            <div class="label">REP</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="small text-muted mb-2">
+                    {% if p.has_mic %}<i class="bi bi-mic-fill text-success"></i> Микро{% else %}<i class="bi bi-mic-mute"></i> Без микро{% endif %}
+                    · {{ p.language }} · {{ p.region }}
+                </div>
+                
+                {% if p.bio %}
+                <p class="bio mb-0">{{ p.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-muted">{{ _('home_empty') }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

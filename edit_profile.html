@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Редактировать профиль{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Редактировать профиль</h2>
+
+<form method="post">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Основное</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Отображаемое имя</label>
+                        <input type="text" name="display_name" class="form-control" value="{{ current_user.display_name or '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">PUBG ID / Ник в игре</label>
+                        <input type="text" name="pubg_id" class="form-control" value="{{ current_user.pubg_id or '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ранг</label>
+                        <select name="rank" class="form-select">
+                            {% for r in ranks %}
+                            <option value="{{ r }}" {% if current_user.rank == r %}selected{% endif %}>{{ RANK_LABELS.get(r, r) }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-4 mb-3">
+                            <label class="form-label">K/D</label>
+                            <input type="number" step="0.01" name="kd" class="form-control" value="{{ current_user.kd }}">
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="form-label">Winrate %</label>
+                            <input type="number" step="0.1" name="winrate" class="form-control" value="{{ current_user.winrate }}">
+                        </div>
+                        <div class="col-4 mb-3">
+                            <label class="form-label">Avg Dmg</label>
+                            <input type="number" name="avg_damage" class="form-control" value="{{ current_user.avg_damage }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Предпочтения</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Режимы (можно несколько)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for m in modes %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="modes" value="{{ m }}" id="mode_{{ m }}"
+                                    {% if m in (current_user.preferred_modes or '').split(',') %}checked{% endif %}>
+                                <label class="form-check-label" for="mode_{{ m }}">{{ MODE_LABELS.get(m, m) }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Язык</label>
+                        <select name="language" class="form-select">
+                            {% for l in languages %}
+                            <option value="{{ l }}" {% if current_user.language == l %}selected{% endif %}>{{ l }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Регион</label>
+                        <select name="region" class="form-select">
+                            {% for r in regions %}
+                            <option value="{{ r }}" {% if current_user.region == r %}selected{% endif %}>{{ RANK_LABELS.get(r, r) }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="has_mic" id="has_mic" {% if current_user.has_mic %}checked{% endif %}>
+                        <label class="form-check-label" for="has_mic">Есть микрофон</label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="looking_for_team" id="looking" {% if current_user.looking_for_team %}checked{% endif %}>
+                        <label class="form-check-label" for="looking">Сейчас ищу тиммейтов</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">О себе и контакты</h5>
+            
+            <div class="mb-3">
+                <label class="form-label">Био (до 500 символов)</label>
+                <textarea name="bio" class="form-control" rows="3" maxlength="500">{{ current_user.bio or '' }}</textarea>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Discord</label>
+                    <input type="text" name="discord" class="form-control" value="{{ current_user.discord or '' }}" placeholder="name#0000 или username">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Telegram</label>
+                    <input type="text" name="telegram" class="form-control" value="{{ current_user.telegram or '' }}" placeholder="@username">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email (для сброса пароля)</label>
+                    <input type="email" name="email" class="form-control" value="{{ current_user.email or '' }}" placeholder="email@example.com">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-accent btn-lg">Сохранить</button>
+    <a href="{{ url_for('player_profile', user_id=current_user.id) }}" class="btn btn-outline-secondary btn-lg ms-2">Отмена</a>
+</form>
+{% endblock %}

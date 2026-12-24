@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}{{ _('search_title') }} — PUBG{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* v3 — фильтры не уезжают */
+    .search-layout {
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+    .search-sidebar {
+        width: 270px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 70px;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.2rem;
+        z-index: 50;
+        scrollbar-width: thin;
+        scrollbar-color: #6b21a8 transparent;
+    }
+    .search-sidebar::-webkit-scrollbar { width: 5px; }
+    .search-sidebar::-webkit-scrollbar-thumb { background: #6b21a8; border-radius: 4px; }
+    
+    .search-main {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    @media (max-width: 991.98px) {
+        .search-layout { flex-direction: column; }
+        .search-sidebar {
+            width: 100%;
+            position: static;
+            max-height: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- search-layout-v3 -->
+<h2 class="mb-4"><i class="bi bi-search"></i> {{ _('search_title') }}</h2>
+
+<div class="search-layout">
+    <aside class="search-sidebar">
+        <h5 class="mb-3">{{ _('filters') }}</h5>
+        <form method="get" action="{{ url_for('search') }}">
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_nick') }}</label>
+                <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.get('q', '') }}" placeholder="ник / pubg id">
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_rank_from') }}</label>
+                <select name="rank_min" class="form-select form-select-sm">
+                    <option value="">{{ _('filter_any') }}</option>
+                    {% for r in ranks %}
+                    <option value="{{ r }}" {% if filters.get('rank_min') == r %}selected{% endif %}>{{ RANK_LABELS.get(r, r) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_rank_to') }}</label>
+                <select name="rank_max" class="form-select form-select-sm">
+                    <option value="">{{ _('filter_any') }}</option>
+                    {% for r in ranks %}
+                    <option value="{{ r }}" {% if filters.get('rank_max') == r %}selected{% endif %}>{{ RANK_LABELS.get(r, r) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_kd') }}</label>
+                <input type="number" step="0.1" name="kd_min" class="form-control form-control-sm" value="{{ filters.get('kd_min', '') }}" placeholder="например 2.0">
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_mode') }}</label>
+                <select name="mode" class="form-select form-select-sm">
+                    <option value="">{{ _('filter_any') }}</option>
+                    {% for m in modes %}
+                    <option value="{{ m }}" {% if filters.get('mode') == m %}selected{% endif %}>{{ MODE_LABELS.get(m, m) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_lang') }}</label>
+                <select name="language" class="form-select form-select-sm">
+                    <option value="">{{ _('filter_any') }}</option>
+                    {% for l in languages %}
+                    <option value="{{ l }}" {% if filters.get('language') == l %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_region') }}</label>
+                <select name="region" class="form-select form-select-sm">
+                    <option value="">{{ _('filter_any') }}</option>
+                    {% for r in regions %}
+                    <option value="{{ r }}" {% if filters.get('region') == r %}selected{% endif %}>{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">{{ _('filter_mic') }}</label>
+                <select name="has_mic" class="form-select form-select-sm">
+                    <option value="">{{ _('filter_mic_any') }}</option>
+                    <option value="1" {% if filters.get('has_mic') == '1' %}selected{% endif %}>{{ _('filter_mic_yes') }}</option>
+                    <option value="0" {% if filters.get('has_mic') == '0' %}selected{% endif %}>{{ _('filter_mic_no') }}</option>
+                </select>
+            </div>
+            
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="looking" value="1" id="looking" {% if filters.get('looking', '1') == '1' %}checked{% endif %}>
+                <label class="form-check-label small" for="looking">{{ _('filter_looking') }}</label>
+            </div>
+            
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="online" value="1" id="online" {% if filters.get('online') == '1' %}checked{% endif %}>
+                <label class="form-check-label small" for="online">{{ _('filter_online') }}</label>
+            </div>
+            
+            <button type="submit" class="btn btn-accent w-100">{{ _('filter_apply') }}</button>
+            <a href="{{ url_for('search') }}" class="btn btn-outline-secondary w-100 mt-2 btn-sm">{{ _('filter_reset') }}</a>
+        </form>
+    </aside>
+    
+    <div class="search-main">
+        <p class="text-muted mb-3">{{ _('found') }}: <strong>{{ players|length }}</strong> {{ _('players') }}</p>
+        
+        <div class="row g-3">
+            {% for p in players %}
+            <div class="col-md-6">
+                <div class="card player-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <a href="{{ url_for('player_profile', user_id=p.id) }}" class="fw-bold fs-5 text-decoration-none" style="color: #fff;">
+                                    {{ p.display_name or p.username }}
+                                </a>
+                                {% if p.is_online() %}
+                                <span class="online-dot ms-1" title="Онлайн"></span>
+                                {% endif %}
+                            </div>
+                            <span class="rank-badge rank-{{ p.rank|replace(" ", "-") }}">{{ RANK_LABELS.get(p.rank, p.rank) }}</span>
+                        </div>
+                        
+                        <div class="d-flex gap-3 mb-2 small">
+                            <span>KD <strong style="color:var(--accent)">{{ "%.2f"|format(p.kd) }}</strong></span>
+                            <span>WR <strong>{{ "%.0f"|format(p.winrate) }}%</strong></span>
+                            <span class="rep-badge">★ {{ p.reputation }}</span>
+                        </div>
+                        
+                        <div class="small text-muted mb-2">
+                            {% if p.has_mic %}<i class="bi bi-mic-fill text-success"></i>{% else %}<i class="bi bi-mic-mute"></i>{% endif %}
+                            {{ p.language }} · {{ p.region }} · {{ p.preferred_modes }}
+                        </div>
+                        
+                        {% if p.bio %}
+                        <p class="bio mb-2">{{ p.bio }}</p>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('player_profile', user_id=p.id) }}" class="btn btn-sm btn-outline-warning">{{ _('profile_btn') }}</a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <p class="text-muted mb-0">{{ _('no_results') }}<br>{{ _('no_results2') }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

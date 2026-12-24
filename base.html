@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PUBG Teammates{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0612;
+            --bg-card: #140c22;
+            --bg-hover: #1e1433;
+            --accent: #a855f7;
+            --accent2: #7c3aed;
+            --accent-light: #c084fc;
+            --text: #f5f3ff;
+            --text-secondary: #ddd6fe;
+            --muted: #c4b5fd;
+            --success: #34d399;
+            --danger: #f87171;
+            --online: #34d399;
+            --border: #2e1a4a;
+        }
+        * {
+            font-family: 'Outfit', system-ui, sans-serif;
+        }
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Outfit', system-ui, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* ===== АНИМАЦИИ ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
+            50% { box-shadow: 0 0 12px 2px rgba(168, 85, 247, 0.25); }
+        }
+        @keyframes softBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        .animate-in {
+            animation: fadeInUp 0.45s ease-out both;
+        }
+        .card {
+            animation: fadeInUp 0.4s ease-out both;
+        }
+        .card:nth-child(1) { animation-delay: 0.05s; }
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.15s; }
+        .card:nth-child(4) { animation-delay: 0.2s; }
+        .card:nth-child(5) { animation-delay: 0.25s; }
+        .card:nth-child(6) { animation-delay: 0.3s; }
+        .card:nth-child(7) { animation-delay: 0.35s; }
+        .card:nth-child(8) { animation-delay: 0.4s; }
+        .navbar {
+            background: #0f0818 !important;
+            border-bottom: 2px solid var(--accent);
+            z-index: 1030;
+        }
+        .navbar-brand {
+            color: var(--accent-light) !important;
+            font-weight: 800;
+            letter-spacing: 1px;
+            transition: color 0.25s ease;
+        }
+        .nav-link {
+            color: #e9d5ff !important;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #fff !important;
+            transform: translateY(-1px);
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease,
+                        box-shadow 0.3s ease;
+            color: var(--text);
+        }
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 12px 32px rgba(168, 85, 247, 0.3);
+        }
+        
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-accent:hover {
+            background: linear-gradient(135deg, #c084fc, #8b5cf6);
+            color: #fff;
+        }
+        .btn-outline-warning {
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+        .btn-outline-warning:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-outline-light, .btn-outline-secondary {
+            border-color: #6b21a8;
+            color: #e9d5ff;
+        }
+        .btn-outline-light:hover, .btn-outline-secondary:hover {
+            background: #6b21a8;
+            color: #fff;
+        }
+        
+        .rank-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .rank-Bronze { background: #cd7f32; color: #000; }
+        .rank-Silver { background: #c0c0c0; color: #000; }
+        .rank-Gold { background: #ffd700; color: #000; }
+        .rank-Platinum { background: #e5e4e2; color: #000; }
+        .rank-Diamond { background: #b9f2ff; color: #000; }
+        .rank-Crown { background: #9b59b6; color: #fff; }
+        .rank-Ace { background: #e74c3c; color: #fff; }
+        .rank-Ace-Master { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
+        .rank-Ace-Dominator { background: linear-gradient(135deg, #f97316, #dc2626); color: #fff; }
+        .rank-Conqueror { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; }
+        
+        .online-dot {
+            width: 10px; height: 10px;
+            background: var(--online);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--online);
+        }
+        .offline-dot {
+            width: 10px; height: 10px;
+            background: #6b7280;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .stat-box {
+            background: #1a102e;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .stat-box .value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-light);
+        }
+        .stat-box .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        /* ===== ФОРМЫ — максимальный контраст ===== */
+        .form-label {
+            color: #f5f3ff !important;
+            font-weight: 600;
+        }
+        .form-control, .form-select {
+            background: #1e1433 !important;
+            border: 1px solid #4c1d95 !important;
+            color: #ffffff !important;
+        }
+        .form-control::placeholder {
+            color: #a78bfa !important;
+            opacity: 1;
+        }
+        .form-control:focus, .form-select:focus {
+            background: #2e1a4a !important;
+            border-color: var(--accent) !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 0.2rem rgba(168, 85, 247, 0.35);
+        }
+        .form-select option {
+            background: #1e1433;
+            color: #fff;
+        }
+        .form-check-label {
+            color: #e9d5ff !important;
+        }
+        .form-check-input {
+            background-color: #1e1433;
+            border-color: #6b21a8;
+        }
+        .form-check-input:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+        .form-text {
+            color: #c4b5fd !important;
+        }
+        
+        /* Убиваем весь серый Bootstrap */
+        .text-muted {
+            color: #c4b5fd !important;
+        }
+        .text-secondary {
+            color: #ddd6fe !important;
+        }
+        small, .small {
+            color: #c4b5fd !important;
+        }
+        
+        .alert { border-radius: 8px; }
+        
+        footer {
+            border-top: 1px solid var(--border);
+            color: #a78bfa;
+            font-size: 0.85rem;
+        }
+        
+        .player-card .bio {
+            font-size: 0.9rem;
+            color: #e9d5ff;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Колонка тянется на всю высоту ряда — иначе sticky не работает */
+        .filters-col {
+            position: relative;
+        }
+        .filter-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.2rem;
+            position: -webkit-sticky;
+            position: sticky;
+            top: 70px;
+            max-height: calc(100vh - 90px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 10;
+            scrollbar-width: thin;
+            scrollbar-color: #6b21a8 transparent;
+        }
+        .filter-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+        .filter-panel::-webkit-scrollbar-thumb {
+            background: #6b21a8;
+            border-radius: 4px;
+        }
+        @media (max-width: 991.98px) {
+            .filter-panel {
+                position: static !important;
+                max-height: none;
+                top: auto;
+                margin-bottom: 1rem;
+            }
+        }
+        
+        .btn {
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+        }
+        .btn-outline-warning:hover,
+        .btn-outline-light:hover,
+        .btn-outline-secondary:hover {
+            transform: translateY(-1px);
+        }
+        
+        .online-dot {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .rank-badge {
+            transition: transform 0.2s ease;
+        }
+        .card:hover .rank-badge {
+            transform: scale(1.05);
+        }
+        
+        a { color: var(--accent-light); text-decoration: none; }
+        a:hover { color: #e9d5ff; }
+        
+        .rep-badge {
+            background: #2e1a4a;
+            color: var(--accent-light);
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid #6b21a8;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            color: #faf5ff !important;
+        }
+        .card-title {
+            color: #f5f3ff !important;
+        }
+        .card-text {
+            color: #e9d5ff !important;
+        }
+        
+        /* badge */
+        .badge.bg-secondary {
+            background: #4c1d95 !important;
+            color: #fff !important;
+        }
+        .badge.bg-dark {
+            background: #2e1a4a !important;
+            color: #e9d5ff !important;
+        }
+        
+        /* инлайн стили оранжевого цвета в шаблонах */
+        [style*="color: var(--accent)"],
+        [style*="color:var(--accent)"] {
+            color: var(--accent-light) !important;
+        }
+    
+        .dropdown-menu .dropdown-item:hover, .dropdown-menu .dropdown-item.active {
+            background: #2e1a4a !important;
+            color: #fff !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="bi bi-crosshair"></i> PUBG TEAMMATES
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('search') }}"><i class="bi bi-search"></i> {{ _('nav_search') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('posts_list') }}"><i class="bi bi-megaphone"></i> {{ _('nav_looking') }}</a></li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('create_post') }}"><i class="bi bi-plus-circle"></i> {{ _('nav_create') }}</a></li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item dropdown me-2">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-globe2"></i>
+                            {% if current_lang == 'en' %}EN{% else %}RU{% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" style="background:#1a102e;border:1px solid #4c1d95;">
+                            {% for code, name in site_langs.items() %}
+                            <li>
+                                <a class="dropdown-item {% if current_lang == code %}active{% endif %}"
+                                   href="{{ url_for('set_lang', lang_code=code, next=request.path) }}"
+                                   style="color:#e9d5ff;">
+                                    {{ name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('player_profile', user_id=current_user.id) }}"><i class="bi bi-person"></i> {{ current_user.display_name or current_user.username }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('edit_profile') }}"><i class="bi bi-gear"></i></a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">{{ _('nav_logout') }}</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">{{ _('nav_login') }}</a></li>
+                    <li class="nav-item"><a class="nav-link btn btn-accent btn-sm ms-2 px-3" href="{{ url_for('register') }}">{{ _('nav_register') }}</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">{{ _('footer') }}</p>
+            <p class="mb-0 text-muted small">{{ _('footer2') }}</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
